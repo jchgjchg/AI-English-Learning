@@ -1,15 +1,22 @@
 interface Props {
 
-  number: number
+  number:number
 
-  english: string
+  english:string
 
-  chinese: string
+  chinese:string
 
-  audio: string
+  audio:string
+
+  word_analysis?:string
+
+  grammar_analysis?:string
+
+  ai_explanation?:string
+
+  example_sentences?:string
 
 }
-
 
 
 export default function SentenceCard({
@@ -20,111 +27,218 @@ export default function SentenceCard({
 
   chinese,
 
-  audio
+  audio,
 
-}: Props) {
+  word_analysis,
 
+  grammar_analysis,
 
-  const audioUrl =
-    audio.startsWith("http")
-      ? audio
-      : `http://127.0.0.1:8000${audio}`
+  ai_explanation,
 
-
-
-  return (
-
-    <div
-      className="
-        border
-        rounded-xl
-        p-5
-        mb-4
-        bg-white
-        shadow-sm
-      "
-    >
+  example_sentences
 
 
-      {/* 句子编号 */}
-
-      <div
-        className="
-          text-sm
-          text-gray-400
-          mb-3
-        "
-      >
-
-        Sentence {String(number).padStart(2,"0")}
-
-      </div>
+}:Props){
 
 
+return (
+
+<div
+className="
+border
+rounded-xl
+p-5
+mb-5
+bg-white
+shadow-sm
+"
+>
 
 
-      {/* 英文 */}
+<div
+className="
+text-sm
+text-gray-400
+mb-2
+"
+>
 
-      <div
-        className="
-          text-xl
-          font-bold
-          text-slate-800
-        "
-      >
+Sentence {String(number).padStart(2,"0")}
 
-        {english}
-
-      </div>
+</div>
 
 
 
+<div
+className="
+text-xl
+font-bold
+"
+>
 
-      {/* 中文 */}
+{english}
 
-      <div
-        className="
-          mt-3
-          text-gray-600
-          text-lg
-        "
-      >
-
-        {chinese}
-
-      </div>
+</div>
 
 
 
+<div
+className="
+mt-2
+text-gray-600
+"
+>
 
+{chinese}
 
-      {/* 音频 */}
-
-      <div
-        className="
-          mt-5
-        "
-      >
-
-        <audio
-
-          controls
-
-          className="
-            w-full
-          "
-
-          src={audioUrl}
-
-        />
-
-
-      </div>
+</div>
 
 
 
-    </div>
+<audio
 
-  )
+controls
+
+className="
+mt-4
+w-full
+"
+
+src={
+`http://localhost:8000${audio}`
+}
+
+/>
+
+
+
+<div
+className="
+mt-6
+space-y-4
+"
+>
+
+
+{
+word_analysis &&
+
+<div>
+
+<h4 className="font-bold">
+
+📖 单词
+
+</h4>
+
+
+<p className="
+whitespace-pre-line
+text-gray-700
+">
+
+{word_analysis}
+
+</p>
+
+</div>
+
+}
+
+
+
+
+{
+grammar_analysis &&
+
+<div>
+
+<h4 className="font-bold">
+
+📐 语法
+
+</h4>
+
+
+<p className="
+whitespace-pre-line
+text-gray-700
+">
+
+{grammar_analysis}
+
+</p>
+
+</div>
+
+}
+
+
+
+
+{
+ai_explanation &&
+
+<div>
+
+<h4 className="font-bold">
+
+🤖 AI老师
+
+</h4>
+
+
+<p className="
+whitespace-pre-line
+text-gray-700
+">
+
+{ai_explanation}
+
+</p>
+
+</div>
+
+}
+
+
+
+
+{
+example_sentences &&
+
+<div>
+
+<h4 className="font-bold">
+
+🗣 例句
+
+</h4>
+
+
+<p className="
+whitespace-pre-line
+text-gray-700
+">
+
+{example_sentences}
+
+</p>
+
+</div>
+
+}
+
+
+
+</div>
+
+
+
+</div>
+
+
+)
+
 
 }

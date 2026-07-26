@@ -319,30 +319,29 @@ export default function LessonPage(){
 
                   <SentenceCard
 
-                    key={
-                      sentence.id
-                    }
+                  number={sentence.sentence_number}
 
+                  english={sentence.english}
 
-                    number={
-                      sentence.sentence_number
-                    }
+                  chinese={sentence.chinese}
 
+                  audio={sentence.audio_url}
 
-                    english={
-                      sentence.english
-                    }
+                  word_analysis={
+                  sentence.word_analysis
+                  }
 
+                  grammar_analysis={
+                  sentence.grammar_analysis
+                  }
 
-                    chinese={
-                      sentence.chinese
-                    }
+                  ai_explanation={
+                  sentence.ai_explanation
+                  }
 
-
-                    audio={
-                      sentence.audio_url
-                    }
-
+                  example_sentences={
+                  sentence.example_sentences
+                  }
 
                   />
 
