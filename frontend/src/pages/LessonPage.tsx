@@ -5,11 +5,19 @@ import {
   type Lesson
 } from "../api/lesson"
 
+import {
+  getSentences,
+  type Sentence
+} from "../api/sentence"
+
+
 import AudioPlayer from "../components/AudioPlayer"
 
 import AIExplanation from "../components/AIExplanation"
 
 import GrammarCard from "../components/GrammarCard"
+
+import SentenceCard from "../components/SentenceCard"
 
 
 
@@ -20,6 +28,10 @@ export default function LessonPage(){
     useState<Lesson | null>(null)
 
 
+  const [sentences,setSentences] =
+    useState<Sentence[]>([])
+
+
   const [loading,setLoading] =
     useState(true)
 
@@ -28,20 +40,55 @@ export default function LessonPage(){
   useEffect(()=>{
 
 
-    getLesson(1)
-      .then(data=>{
+    async function loadData(){
 
-        setLesson(data)
 
-      })
-      .finally(()=>{
+      try{
+
+
+        const lessonData =
+          await getLesson(1)
+
+
+        const sentenceData =
+          await getSentences(1)
+
+
+
+        setLesson(
+          lessonData
+        )
+
+
+        setSentences(
+          sentenceData
+        )
+
+
+      }
+      catch(error){
+
+        console.error(
+          error
+        )
+
+      }
+      finally{
+
 
         setLoading(false)
 
-      })
+      }
+
+
+    }
+
+
+    loadData()
 
 
   },[])
+
 
 
 
@@ -53,7 +100,9 @@ export default function LessonPage(){
         p-10
         text-xl
       ">
+
         Loading lesson...
+
       </div>
 
     )
@@ -78,38 +127,53 @@ export default function LessonPage(){
 
 
 
+
   return (
 
-    <main className="
-      min-h-screen
-      bg-slate-50
-      p-6
-    ">
+    <main
+      className="
+        min-h-screen
+        bg-slate-50
+        p-6
+      "
+    >
 
 
-      <div className="
-        max-w-3xl
-        mx-auto
-      ">
+      <div
+        className="
+          max-w-3xl
+          mx-auto
+        "
+      >
 
 
         <header>
 
-          <h1 className="
-            text-3xl
-            font-bold
-          ">
+
+          <h1
+            className="
+              text-3xl
+              font-bold
+            "
+          >
+
             📘 新概念英语
+
           </h1>
 
 
-          <p className="
-            mt-2
-            text-gray-500
-          ">
+
+          <p
+            className="
+              mt-2
+              text-gray-500
+            "
+          >
+
             Book {lesson.book}
             {" "}
             Lesson {lesson.lesson_number}
+
           </p>
 
 
@@ -117,19 +181,26 @@ export default function LessonPage(){
 
 
 
-        <section className="
-          mt-6
-          bg-white
-          rounded-2xl
-          shadow
-          p-6
-        ">
 
 
-          <h2 className="
-            text-2xl
-            font-bold
-          ">
+        <section
+          className="
+            mt-6
+            bg-white
+            rounded-2xl
+            shadow
+            p-6
+          "
+        >
+
+
+
+          <h2
+            className="
+              text-2xl
+              font-bold
+            "
+          >
 
             {lesson.title}
 
@@ -137,28 +208,44 @@ export default function LessonPage(){
 
 
 
+
+
           <AudioPlayer
-            src={lesson.audio_url}
+
+            src={
+              lesson.audio_url
+            }
+
           />
+
+
+
 
 
 
           <div className="mt-8">
 
 
-            <h3 className="
-              font-bold
-              text-lg
-            ">
+            <h3
+              className="
+                font-bold
+                text-lg
+              "
+            >
+
               🇬🇧 English
+
             </h3>
 
 
-            <p className="
-              mt-3
-              whitespace-pre-line
-              text-lg
-            ">
+
+            <p
+              className="
+                mt-3
+                whitespace-pre-line
+                text-lg
+              "
+            >
 
               {lesson.content}
 
@@ -170,22 +257,31 @@ export default function LessonPage(){
 
 
 
+
+
           <div className="mt-8">
 
 
-            <h3 className="
-              font-bold
-              text-lg
-            ">
+            <h3
+              className="
+                font-bold
+                text-lg
+              "
+            >
+
               🇨🇳 中文
+
             </h3>
 
 
-            <p className="
-              mt-3
-              whitespace-pre-line
-              text-lg
-            ">
+
+            <p
+              className="
+                mt-3
+                whitespace-pre-line
+                text-lg
+              "
+            >
 
               {lesson.translation}
 
@@ -196,19 +292,94 @@ export default function LessonPage(){
 
 
 
+
+
+
+
+          <div className="mt-10">
+
+
+            <h3
+              className="
+                text-xl
+                font-bold
+                mb-4
+              "
+            >
+
+              📖 逐句学习
+
+            </h3>
+
+
+
+            {
+              sentences.map(
+                sentence => (
+
+                  <SentenceCard
+
+                    key={
+                      sentence.id
+                    }
+
+
+                    number={
+                      sentence.sentence_number
+                    }
+
+
+                    english={
+                      sentence.english
+                    }
+
+
+                    chinese={
+                      sentence.chinese
+                    }
+
+
+                    audio={
+                      sentence.audio_url
+                    }
+
+
+                  />
+
+                )
+              )
+            }
+
+
+          </div>
+
+
+
+
+
+
+
           <AIExplanation
+
             content={
               lesson.ai_explanation
             }
+
           />
+
+
+
 
 
 
           <GrammarCard
+
             content={
               lesson.grammar_note
             }
+
           />
+
 
 
 

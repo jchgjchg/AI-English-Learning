@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Media files
+backend/media/audio/*
+!backend/media/audio/.gitkeep
