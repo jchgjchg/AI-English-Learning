@@ -18,23 +18,42 @@ export interface Lesson {
 
   audio_url: string
 
+  created_at?: string | null
+
 }
 
 
+
+export interface LessonSummary {
+
+  id: number
+
+  book: number
+
+  lesson_number: number
+
+  title: string
+
+}
+
+
+
 /**
- * 根据当前访问地址自动选择后端 API
+ * 自动获取后端 API 地址
  *
- * 本机:
- * localhost:5173
- * 127.0.0.1:5173
+ * 支持:
  *
- * 局域网:
- * 192.168.x.x:5173
+ * localhost
+ * 127.0.0.1
+ * 局域网 IP
  *
  */
 function getApiBaseUrl(): string {
 
-  const hostname = window.location.hostname
+
+  const hostname =
+    window.location.hostname
+
 
 
   if (
@@ -47,23 +66,77 @@ function getApiBaseUrl(): string {
   }
 
 
+
   return `http://${hostname}:8000`
 
 }
 
 
 
+
+
+/**
+ * 获取课程列表
+ *
+ * GET /api/lessons
+ */
+export async function getLessons()
+: Promise<LessonSummary[]> {
+
+
+  const API_BASE_URL =
+    getApiBaseUrl()
+
+
+
+  const response =
+    await fetch(
+      `${API_BASE_URL}/api/lessons`
+    )
+
+
+
+  if (!response.ok) {
+
+    throw new Error(
+      "Failed to fetch lessons"
+    )
+
+  }
+
+
+
+  return response.json()
+
+}
+
+
+
+
+
+
+
+/**
+ * 获取课程详情
+ *
+ * GET /api/lessons/{id}
+ */
 export async function getLesson(
-  id: number
-): Promise<Lesson> {
+  id:number
+)
+: Promise<Lesson> {
 
 
-  const API_BASE_URL = getApiBaseUrl()
+  const API_BASE_URL =
+    getApiBaseUrl()
 
 
-  const response = await fetch(
-    `${API_BASE_URL}/api/lessons/${id}`
-  )
+
+  const response =
+    await fetch(
+      `${API_BASE_URL}/api/lessons/${id}`
+    )
+
 
 
   if (!response.ok) {
@@ -73,6 +146,7 @@ export async function getLesson(
     )
 
   }
+
 
 
   return response.json()

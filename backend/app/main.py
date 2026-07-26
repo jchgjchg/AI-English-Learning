@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from fastapi.staticfiles import StaticFiles
 from app.database import engine, Base
 from app.models import Lesson
 from app.api.lessons import router as lesson_router
@@ -11,6 +11,11 @@ app = FastAPI(
     version="0.1.0"
 )
 
+app.mount(
+    "/media",
+    StaticFiles(directory="media"),
+    name="media"
+)
 
 # 创建数据库表
 Base.metadata.create_all(bind=engine)

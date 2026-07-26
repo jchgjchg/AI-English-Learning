@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react"
 
 import {
+  useParams
+} from "react-router-dom"
+
+
+import {
   getLesson,
   type Lesson
 } from "../api/lesson"
+
 
 import {
   getSentences,
@@ -12,46 +18,76 @@ import {
 
 
 import AudioPlayer from "../components/AudioPlayer"
-
 import AIExplanation from "../components/AIExplanation"
-
 import GrammarCard from "../components/GrammarCard"
-
 import SentenceCard from "../components/SentenceCard"
 
 
 
-export default function LessonPage(){
+export default function LessonPage() {
 
 
-  const [lesson,setLesson] =
+  const {
+    id
+  } = useParams()
+
+
+
+  const [lesson, setLesson] =
     useState<Lesson | null>(null)
 
 
-  const [sentences,setSentences] =
+
+  const [sentences, setSentences] =
     useState<Sentence[]>([])
 
 
-  const [loading,setLoading] =
+
+  const [loading, setLoading] =
     useState(true)
 
 
 
-  useEffect(()=>{
+  const [expandedSentence, setExpandedSentence] =
+    useState<number | null>(null)
 
 
-    async function loadData(){
 
 
-      try{
+
+  useEffect(() => {
+
+
+    async function loadData() {
+
+
+      try {
+
+
+        const lessonId =
+          Number(id)
+
+
+
+        if (!lessonId) {
+
+          return
+
+        }
+
 
 
         const lessonData =
-          await getLesson(1)
+          await getLesson(
+            lessonId
+          )
+
 
 
         const sentenceData =
-          await getSentences(1)
+          await getSentences(
+            lessonId
+          )
 
 
 
@@ -60,23 +96,25 @@ export default function LessonPage(){
         )
 
 
+
         setSentences(
           sentenceData
         )
 
 
       }
-      catch(error){
+      catch (error) {
 
-        console.error(
-          error
-        )
+
+        console.error(error)
+
 
       }
-      finally{
+      finally {
 
 
         setLoading(false)
+
 
       }
 
@@ -84,22 +122,30 @@ export default function LessonPage(){
     }
 
 
+
     loadData()
 
 
-  },[])
+
+  }, [id])
 
 
 
 
-  if(loading){
+
+
+
+  if (loading) {
+
 
     return (
 
-      <div className="
-        p-10
-        text-xl
-      ">
+      <div
+        className="
+          p-10
+          text-xl
+        "
+      >
 
         Loading lesson...
 
@@ -111,7 +157,11 @@ export default function LessonPage(){
 
 
 
-  if(!lesson){
+
+
+
+  if (!lesson) {
+
 
     return (
 
@@ -124,6 +174,8 @@ export default function LessonPage(){
     )
 
   }
+
+
 
 
 
@@ -183,6 +235,7 @@ export default function LessonPage(){
 
 
 
+
         <section
           className="
             mt-6
@@ -211,12 +264,11 @@ export default function LessonPage(){
 
 
           <AudioPlayer
-
             src={
               lesson.audio_url
             }
-
           />
+
 
 
 
@@ -253,6 +305,7 @@ export default function LessonPage(){
 
 
           </div>
+
 
 
 
@@ -313,40 +366,97 @@ export default function LessonPage(){
 
 
 
+
             {
               sentences.map(
-                sentence => (
+                (sentence) => (
+
 
                   <SentenceCard
 
-                  number={sentence.sentence_number}
 
-                  english={sentence.english}
+                    key={
+                      sentence.id
+                    }
 
-                  chinese={sentence.chinese}
 
-                  audio={sentence.audio_url}
 
-                  word_analysis={
-                  sentence.word_analysis
-                  }
+                    number={
+                      sentence.sentence_number
+                    }
 
-                  grammar_analysis={
-                  sentence.grammar_analysis
-                  }
 
-                  ai_explanation={
-                  sentence.ai_explanation
-                  }
 
-                  example_sentences={
-                  sentence.example_sentences
-                  }
+                    english={
+                      sentence.english
+                    }
+
+
+
+                    chinese={
+                      sentence.chinese
+                    }
+
+
+
+                    audio={
+                      sentence.audio_url
+                    }
+
+
+
+                    wordAnalysis={
+                      sentence.word_analysis
+                    }
+
+
+
+                    grammarAnalysis={
+                      sentence.grammar_analysis
+                    }
+
+
+
+                    aiExplanation={
+                      sentence.ai_explanation
+                    }
+
+
+
+                    examples={
+                      sentence.example_sentences
+                    }
+
+
+
+                    expanded={
+                      expandedSentence === sentence.id
+                    }
+
+
+
+                    onToggle={() =>
+
+                      setExpandedSentence(
+
+                        expandedSentence === sentence.id
+
+                          ? null
+
+                          : sentence.id
+
+                      )
+
+                    }
+
 
                   />
 
+
                 )
+
               )
+
             }
 
 
@@ -371,6 +481,7 @@ export default function LessonPage(){
 
 
 
+
           <GrammarCard
 
             content={
@@ -389,6 +500,7 @@ export default function LessonPage(){
 
 
     </main>
+
 
   )
 

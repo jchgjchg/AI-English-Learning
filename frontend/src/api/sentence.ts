@@ -1,37 +1,83 @@
 export interface Sentence {
 
-  id:number
+  id: number
 
-  lesson_id:number
+  lesson_id: number
 
-  sentence_number:number
+  sentence_number: number
 
-  english:string
+  english: string
 
-  chinese:string
+  chinese: string
 
-  audio_url:string
+  audio_url: string
+
+  word_analysis: string
+
+  grammar_analysis: string
+
+  ai_explanation: string
+
+  example_sentences: string
 
 }
 
 
+
+
+
+function getApiBaseUrl(): string {
+
+
+  const hostname =
+    window.location.hostname
+
+
+
+  if (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1"
+  ) {
+
+    return "http://127.0.0.1:8000"
+
+  }
+
+
+
+  return `http://${hostname}:8000`
+
+}
+
+
+
+
+
 export async function getSentences(
-  lessonId:number
-):Promise<Sentence[]> {
+  lessonId: number
+): Promise<Sentence[]> {
 
 
-  const response = await fetch(
-    `http://localhost:8000/api/lessons/${lessonId}/sentences`
-  )
+  const API_BASE_URL =
+    getApiBaseUrl()
 
 
-  if(!response.ok){
+
+  const response =
+    await fetch(
+      `${API_BASE_URL}/api/lessons/${lessonId}/sentences`
+    )
+
+
+
+  if (!response.ok) {
 
     throw new Error(
       "Failed to fetch sentences"
     )
 
   }
+
 
 
   return response.json()
