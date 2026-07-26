@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+
+# FastAPI
+*.db
+*.sqlite3
+
+
+# Node
+node_modules/
+dist/
+build/
+
+# Vite
+.vite/
+
+
+# VS Code
+.vscode/
+
+
+# macOS
+.DS_Store
+
+
+# Logs
+*.log
+
+
+# Temporary files
+*.tmp
