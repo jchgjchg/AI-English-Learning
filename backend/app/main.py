@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.database import engine, Base
+from app.models import Lesson
+from app.api.lessons import router as lesson_router
+
 
 app = FastAPI(
     title="AI-English-Learning API",
@@ -8,6 +12,11 @@ app = FastAPI(
 )
 
 
+# 创建数据库表
+Base.metadata.create_all(bind=engine)
+
+
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -16,6 +25,12 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+
+# 注册 API 路由
+app.include_router(
+    lesson_router
 )
 
 
