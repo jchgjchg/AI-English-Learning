@@ -21,7 +21,6 @@ router = APIRouter(
 )
 
 
-
 # =========================
 # 获取课程列表
 # =========================
@@ -33,7 +32,6 @@ router = APIRouter(
 def list_lessons(
     db: Session = Depends(get_db)
 ):
-
     lessons = (
         db.query(Lesson)
         .order_by(
@@ -42,12 +40,7 @@ def list_lessons(
         )
         .all()
     )
-
-
     return lessons
-
-
-
 
 
 # =========================
@@ -62,7 +55,6 @@ def get_lesson_sentences(
     lesson_id: int,
     db: Session = Depends(get_db)
 ):
-
     sentences = (
         db.query(Sentence)
         .filter(
@@ -74,24 +66,14 @@ def get_lesson_sentences(
         .all()
     )
 
-
     # 处理音频地址
-
     for sentence in sentences:
-
         if sentence.audio_url:
-
-            if not sentence.audio_url.startswith("/media"):
-
-                sentence.audio_url = (
-                    f"/media/audio/{sentence.audio_url}"
-                )
-
+            # 如果已经是以 /uploads 开头，保持不变
+            if not sentence.audio_url.startswith("/"):
+                sentence.audio_url = f"/{sentence.audio_url}"
 
     return sentences
-
-
-
 
 
 # =========================
@@ -106,7 +88,6 @@ def get_lesson(
     lesson_id: int,
     db: Session = Depends(get_db)
 ):
-
     lesson = (
         db.query(Lesson)
         .filter(
@@ -115,24 +96,15 @@ def get_lesson(
         .first()
     )
 
-
     if lesson is None:
-
         raise HTTPException(
             status_code=404,
             detail="Lesson not found"
         )
 
-
     # 处理课文音频地址
-
     if lesson.audio_url:
-
-        if not lesson.audio_url.startswith("/media"):
-
-            lesson.audio_url = (
-                f"/media/audio/{lesson.audio_url}"
-            )
-
+        if not lesson.audio_url.startswith("/"):
+            lesson.audio_url = f"/{lesson.audio_url}"
 
     return lesson

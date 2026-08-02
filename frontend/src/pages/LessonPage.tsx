@@ -1,507 +1,120 @@
 import { useEffect, useState } from "react"
+import { useParams } from "react-router-dom"
 
-import {
-  useParams
-} from "react-router-dom"
-
-
-import {
-  getLesson,
-  type Lesson
-} from "../api/lesson"
-
-
-import {
-  getSentences,
-  type Sentence
-} from "../api/sentence"
-
+import { getLesson, type Lesson } from "../api/lesson"
+import { getSentences, type Sentence } from "../api/sentence"
 
 import AudioPlayer from "../components/AudioPlayer"
 import AIExplanation from "../components/AIExplanation"
 import GrammarCard from "../components/GrammarCard"
 import SentenceCard from "../components/SentenceCard"
 
-
-
 export default function LessonPage() {
+  const { id } = useParams()
 
-
-  const {
-    id
-  } = useParams()
-
-
-
-  const [lesson, setLesson] =
-    useState<Lesson | null>(null)
-
-
-
-  const [sentences, setSentences] =
-    useState<Sentence[]>([])
-
-
-
-  const [loading, setLoading] =
-    useState(true)
-
-
-
-  const [expandedSentence, setExpandedSentence] =
-    useState<number | null>(null)
-
-
-
-
+  const [lesson, setLesson] = useState<Lesson | null>(null)
+  const [sentences, setSentences] = useState<Sentence[]>([])
+  const [loading, setLoading] = useState(true)
+  const [expandedSentenceId, setExpandedSentenceId] = useState<number | null>(null)
 
   useEffect(() => {
-
-
     async function loadData() {
-
-
       try {
+        const lessonId = Number(id)
+        if (!lessonId) return
 
+        const [lessonData, sentenceData] = await Promise.all([
+          getLesson(lessonId),
+          getSentences(lessonId),
+        ])
 
-        const lessonId =
-          Number(id)
-
-
-
-        if (!lessonId) {
-
-          return
-
-        }
-
-
-
-        const lessonData =
-          await getLesson(
-            lessonId
-          )
-
-
-
-        const sentenceData =
-          await getSentences(
-            lessonId
-          )
-
-
-
-        setLesson(
-          lessonData
-        )
-
-
-
-        setSentences(
-          sentenceData
-        )
-
-
-      }
-      catch (error) {
-
-
+        setLesson(lessonData)
+        setSentences(sentenceData)
+      } catch (error) {
         console.error(error)
-
-
-      }
-      finally {
-
-
+      } finally {
         setLoading(false)
-
-
       }
-
-
     }
 
-
-
     loadData()
-
-
-
   }, [id])
 
-
-
-
-
-
-
   if (loading) {
-
-
-    return (
-
-      <div
-        className="
-          p-10
-          text-xl
-        "
-      >
-
-        Loading lesson...
-
-      </div>
-
-    )
-
+    return <div className="p-10 text-xl">Loading lesson...</div>
   }
-
-
-
-
-
 
   if (!lesson) {
-
-
-    return (
-
-      <div className="p-10">
-
-        Lesson not found
-
-      </div>
-
-    )
-
+    return <div className="p-10">Lesson not found</div>
   }
 
-
-
-
-
-
   return (
-
-    <main
-      className="
-        min-h-screen
-        bg-slate-50
-        p-6
-      "
-    >
-
-
-      <div
-        className="
-          max-w-3xl
-          mx-auto
-        "
-      >
-
-
+    <main className="min-h-screen bg-slate-50 p-6">
+      <div className="max-w-3xl mx-auto">
         <header>
-
-
-          <h1
-            className="
-              text-3xl
-              font-bold
-            "
-          >
-
-            📘 新概念英语
-
-          </h1>
-
-
-
-          <p
-            className="
-              mt-2
-              text-gray-500
-            "
-          >
-
-            Book {lesson.book}
-            {" "}
-            Lesson {lesson.lesson_number}
-
+          <h1 className="text-3xl font-bold">📘 新概念英语</h1>
+          <p className="mt-2 text-gray-500">
+            Book {lesson.book} Lesson {lesson.lesson_number}
           </p>
-
-
         </header>
 
+        <section className="mt-6 bg-white rounded-2xl shadow p-6">
+          <h2 className="text-2xl font-bold">{lesson.title}</h2>
 
-
-
-
-
-        <section
-          className="
-            mt-6
-            bg-white
-            rounded-2xl
-            shadow
-            p-6
-          "
-        >
-
-
-
-          <h2
-            className="
-              text-2xl
-              font-bold
-            "
-          >
-
-            {lesson.title}
-
-          </h2>
-
-
-
-
-
-          <AudioPlayer
-            src={
-              lesson.audio_url
-            }
-          />
-
-
-
-
-
-
+          <AudioPlayer src={lesson.audio_url} />
 
           <div className="mt-8">
-
-
-            <h3
-              className="
-                font-bold
-                text-lg
-              "
-            >
-
-              🇬🇧 English
-
-            </h3>
-
-
-
-            <p
-              className="
-                mt-3
-                whitespace-pre-line
-                text-lg
-              "
-            >
-
+            <h3 className="font-bold text-lg">🇬🇧 English</h3>
+            <p className="mt-3 whitespace-pre-line text-lg">
               {lesson.content}
-
             </p>
-
-
           </div>
-
-
-
-
-
-
 
           <div className="mt-8">
-
-
-            <h3
-              className="
-                font-bold
-                text-lg
-              "
-            >
-
-              🇨🇳 中文
-
-            </h3>
-
-
-
-            <p
-              className="
-                mt-3
-                whitespace-pre-line
-                text-lg
-              "
-            >
-
+            <h3 className="font-bold text-lg">🇨🇳 中文</h3>
+            <p className="mt-3 whitespace-pre-line text-lg">
               {lesson.translation}
-
             </p>
-
-
           </div>
-
-
-
-
-
-
 
           <div className="mt-10">
-
-
-            <h3
-              className="
-                text-xl
-                font-bold
-                mb-4
-              "
-            >
-
+            <h3 className="text-xl font-bold mb-4">
               📖 逐句学习
-
+              <span className="text-sm font-normal text-gray-500 ml-2">
+                （共 {sentences.length} 句）
+              </span>
             </h3>
 
-
-
-
-            {
-              sentences.map(
-                (sentence) => (
-
-
-                  <SentenceCard
-
-
-                    key={
-                      sentence.id
-                    }
-
-
-
-                    number={
-                      sentence.sentence_number
-                    }
-
-
-
-                    english={
-                      sentence.english
-                    }
-
-
-
-                    chinese={
-                      sentence.chinese
-                    }
-
-
-
-                    audio={
-                      sentence.audio_url
-                    }
-
-
-
-                    wordAnalysis={
-                      sentence.word_analysis
-                    }
-
-
-
-                    grammarAnalysis={
-                      sentence.grammar_analysis
-                    }
-
-
-
-                    aiExplanation={
-                      sentence.ai_explanation
-                    }
-
-
-
-                    examples={
-                      sentence.example_sentences
-                    }
-
-
-
-                    expanded={
-                      expandedSentence === sentence.id
-                    }
-
-
-
-                    onToggle={() =>
-
-                      setExpandedSentence(
-
-                        expandedSentence === sentence.id
-
-                          ? null
-
-                          : sentence.id
-
-                      )
-
-                    }
-
-
-                  />
-
-
-                )
-
-              )
-
-            }
-
-
+            {sentences.map((sentence, index) => (
+              <SentenceCard
+                key={sentence.id}
+                id={sentence.id}
+                sequenceNumber={index + 1}
+                totalCount={sentences.length}
+                number={sentence.sentence_number}
+                english={sentence.english}
+                chinese={sentence.chinese}
+                lessonAudioUrl={lesson.audio_url}
+                startTime={sentence.start_time}
+                endTime={sentence.end_time}
+                wordAnalysis={sentence.word_analysis}
+                grammarAnalysis={sentence.grammar_analysis}
+                aiExplanation={sentence.ai_explanation}
+                examples={sentence.example_sentences}
+                expanded={expandedSentenceId === sentence.id}
+                onToggle={() =>
+                  setExpandedSentenceId(
+                    expandedSentenceId === sentence.id ? null : sentence.id
+                  )
+                }
+              />
+            ))}
           </div>
 
-
-
-
-
-
-
-          <AIExplanation
-
-            content={
-              lesson.ai_explanation
-            }
-
-          />
-
-
-
-
-
-
-
-          <GrammarCard
-
-            content={
-              lesson.grammar_note
-            }
-
-          />
-
-
-
-
+          <AIExplanation content={lesson.ai_explanation} />
+          <GrammarCard content={lesson.grammar_note} />
         </section>
-
-
       </div>
-
-
     </main>
-
-
   )
-
 }

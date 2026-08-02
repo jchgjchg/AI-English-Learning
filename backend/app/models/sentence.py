@@ -1,11 +1,20 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    Float,
+    ForeignKey
+)
+
+from sqlalchemy.orm import relationship
 
 from app.database import Base
 
 
 class Sentence(Base):
 
-    __tablename__ = "lesson_sentences"
+    __tablename__ = "sentences"
 
 
     id = Column(
@@ -17,25 +26,46 @@ class Sentence(Base):
 
     lesson_id = Column(
         Integer,
+        ForeignKey(
+            "lessons.id",
+            ondelete="CASCADE"
+        ),
         nullable=False
     )
 
 
     sentence_number = Column(
         Integer,
+        nullable=True
+    )
+
+
+    type = Column(
+        String(50),
         nullable=False
     )
 
 
     english = Column(
-        String(500),
+        Text,
         nullable=False
     )
-
 
     chinese = Column(
         Text,
         nullable=True
+    )
+
+
+    start_time = Column(
+        Float,
+        nullable=False
+    )
+
+
+    end_time = Column(
+        Float,
+        nullable=False
     )
 
 
@@ -44,28 +74,33 @@ class Sentence(Base):
         nullable=True
     )
 
-
-    # AI 单句分析
+    audio_path = Column(
+        String(500),
+        nullable=True
+    )
 
     word_analysis = Column(
         Text,
         nullable=True
     )
 
-
     grammar_analysis = Column(
         Text,
         nullable=True
     )
-
 
     ai_explanation = Column(
         Text,
         nullable=True
     )
 
-
     example_sentences = Column(
         Text,
         nullable=True
+    )
+
+
+    lesson = relationship(
+        "Lesson",
+        back_populates="sentences"
     )

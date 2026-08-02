@@ -9,23 +9,32 @@ sentences = [
     {
         "lesson_id": 1,
         "sentence_number": 1,
+        "type": "sentence",
         "english": "Excuse me!",
         "chinese": "打扰一下！",
-        "audio_url": "/media/audio/lesson001_01.mp3"
+        "audio_url": "/media/audio/lesson001.mp3",
+        "start_time": 0,
+        "end_time": 1.2
     },
     {
         "lesson_id": 1,
         "sentence_number": 2,
+        "type": "sentence",
         "english": "Yes?",
         "chinese": "是的？",
-        "audio_url": "/media/audio/lesson001_02.mp3"
+        "audio_url": "/media/audio/lesson001.mp3",
+        "start_time": 1.2,
+        "end_time": 2
     },
     {
         "lesson_id": 1,
         "sentence_number": 3,
+        "type": "sentence",
         "english": "Is this your handbag?",
         "chinese": "这是你的手提包吗？",
-        "audio_url": "/media/audio/lesson001_03.mp3"
+        "audio_url": "/media/audio/lesson001.mp3",
+        "start_time": 2,
+        "end_time": 4
     }
 ]
 
@@ -43,8 +52,15 @@ for item in sentences:
 
 
     if exists:
+        for key, value in item.items():
+            setattr(
+                exists,
+                key,
+                value
+            )
+
         print(
-            f"Sentence {item['sentence_number']} exists"
+            f"Updated sentence {item['sentence_number']}"
         )
         continue
 

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>导入课程</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+    button { padding: 12px 24px; font-size: 16px; cursor: pointer; }
+    pre { background: #f5f5f5; padding: 16px; border-radius: 8px; overflow-x: auto; }
+    .success { color: #16a34a; }
+    .error { color: #dc2626; }
+    .loading { color: #6b7280; }
+  </style>
+</head>
+<body>
+  <h1>📘 批量导入课程</h1>
+  <p>将导入 <code>uploads/courses/</code> 目录下的所有音频文件</p>
+  <button id="importBtn">开始导入</button>
+  <div id="status" class="loading" style="margin-top: 16px;"></div>
+  <pre id="result" style="display:none;"></pre>
+
+  <script>
+    document.getElementById('importBtn').onclick = async () => {
+      const btn = document.getElementById('importBtn');
+      const status = document.getElementById('status');
+      const result = document.getElementById('result');
+      
+      btn.disabled = true;
+      status.textContent = '⏳ 导入中（可能需要几分钟，请耐心等待）...';
+      result.style.display = 'none';
+      
+      try {
+        const resp = await fetch('/api/course/import-folder', { method: 'POST' });
+        const data = await resp.json();
+        
+        result.style.display = 'block';
+        result.textContent = JSON.stringify(data, null, 2);
+        
+        if (data.success) {
+          status.innerHTML = `✅ 导入完成！成功 ${data.imported_count} 课，跳过 ${data.skipped_count} 课，失败 ${data.failed_count} 课`;
+          status.className = 'success';
+        } else {
+          status.textContent = '❌ 导入失败';
+          status.className = 'error';
+        }
+      } catch (err) {
+        status.textContent = '❌ 请求失败: ' + err.message;
+        status.className = 'error';
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

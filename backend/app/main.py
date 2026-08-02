@@ -1,9 +1,20 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from app.database import engine, Base
-from app.models import Lesson
+from app.database import engine, Base, ensure_schema
+from app.models import Lesson, PronunciationRecord
 from app.api.lessons import router as lesson_router
+from app.api.pronunciation import (
+    router as pronunciation_router
+)
+from app.api.course import router as course_router
+
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+MEDIA_DIR = BACKEND_DIR / "media"
+UPLOADS_DIR = BACKEND_DIR / "uploads"
 
 
 app = FastAPI(
@@ -13,12 +24,19 @@ app = FastAPI(
 
 app.mount(
     "/media",
-    StaticFiles(directory="media"),
+    StaticFiles(directory=MEDIA_DIR),
     name="media"
+)
+
+app.mount(
+    "/uploads",
+    StaticFiles(directory=UPLOADS_DIR),
+    name="uploads"
 )
 
 # 创建数据库表
 Base.metadata.create_all(bind=engine)
+ensure_schema()
 
 
 # CORS
@@ -28,6 +46,9 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://192.168.123.89:5173",
+        "https://localhost:5173",
+        "https://127.0.0.1:5173",
+        "https://192.168.123.89:5173",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -40,6 +61,13 @@ app.include_router(
     lesson_router
 )
 
+app.include_router(
+    pronunciation_router
+)
+
+app.include_router(
+    course_router
+)
 
 @app.get("/api/health")
 def health_check():
