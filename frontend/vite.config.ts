@@ -24,17 +24,17 @@ export default defineConfig({
     proxy: {
 
       "/api": {
-        target: "http://127.0.0.1:8003",
+        target: "http://127.0.0.1:8004",
         changeOrigin: true,
       },
 
       "/media": {
-        target: "http://127.0.0.1:8003",
+        target: "http://127.0.0.1:8004",
         changeOrigin: true,
       },
 
       "/uploads": {
-        target: "http://127.0.0.1:8003",
+        target: "http://127.0.0.1:8004",
         changeOrigin: true,
       },
 
