@@ -132,7 +132,13 @@ export default function SentenceCard({
 
       {expanded && (
         <>
-          <PronunciationPractice target={english} sentenceId={id} />
+          <PronunciationPractice
+            target={english}
+            sentenceId={id}
+            lessonAudioUrl={lessonAudioUrl}
+            startTime={startTime}
+            endTime={endTime}
+          />
 
           <div className="mt-6 rounded-xl bg-slate-50 p-4">
             <h4 className="font-bold mb-2">📖 单词</h4>

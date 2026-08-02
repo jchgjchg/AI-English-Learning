@@ -4,12 +4,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.database import engine, Base, ensure_schema
-from app.models import Lesson, PronunciationRecord
+from app.models import Lesson, PronunciationRecord, LearningRecord
 from app.api.lessons import router as lesson_router
 from app.api.pronunciation import (
     router as pronunciation_router
 )
 from app.api.course import router as course_router
+from app.api.stats import router as stats_router
 
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -57,17 +58,10 @@ app.add_middleware(
 
 
 # 注册 API 路由
-app.include_router(
-    lesson_router
-)
-
-app.include_router(
-    pronunciation_router
-)
-
-app.include_router(
-    course_router
-)
+app.include_router(lesson_router)
+app.include_router(pronunciation_router)
+app.include_router(course_router)
+app.include_router(stats_router)
 
 @app.get("/api/health")
 def health_check():

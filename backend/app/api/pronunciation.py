@@ -144,6 +144,10 @@ async def score_learner_pronunciation(
         "accuracy": result["accuracy"],
         "errors": result["errors"],
         "feedback": result["feedback"],
+        "learner_audio_url": f"/uploads/pronunciation/{filename}",
+        "lesson_audio_url": f"/{lesson.audio_path}" if lesson.audio_path and not lesson.audio_path.startswith("/") else lesson.audio_path,
+        "sentence_start_time": sentence.start_time,
+        "sentence_end_time": sentence.end_time,
     }
 
 

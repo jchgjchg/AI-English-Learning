@@ -3,6 +3,9 @@ import { useState, useRef, useCallback } from "react"
 interface Props {
   target: string
   sentenceId: number
+  lessonAudioUrl: string | null
+  startTime: number | null
+  endTime: number | null
 }
 
 interface ScoreResult {
@@ -12,11 +15,18 @@ interface ScoreResult {
   accuracy: number
   feedback: string
   errors: { missing: string[]; extra: string[]; wrong: { expected: string; got: string }[] }
+  learner_audio_url: string
+  lesson_audio_url: string
+  sentence_start_time: number
+  sentence_end_time: number
 }
 
 export default function PronunciationPractice({
   target,
   sentenceId,
+  lessonAudioUrl,
+  startTime,
+  endTime,
 }: Props) {
   const [recording, setRecording] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -27,7 +37,10 @@ export default function PronunciationPractice({
   const [showHistory, setShowHistory] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [browserSupported, setBrowserSupported] = useState<boolean | null>(null)
+  const [playingType, setPlayingType] = useState<"learner" | "original" | null>(null)
 
+  const learnerAudioRef = useRef<HTMLAudioElement | null>(null)
+  const originalAudioRef = useRef<HTMLAudioElement | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
 
@@ -39,45 +52,38 @@ export default function PronunciationPractice({
     setBrowserSupported(hasMediaDevices && hasMediaRecorder)
   })
 
+  // =========================
+  // 录音
+  // =========================
+
   const startRecording = useCallback(async () => {
     setError(null)
-
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setError("当前浏览器不支持麦克风访问。请用 Safari 或 Chrome 打开此页面访问。")
       return
     }
-
     if (!window.MediaRecorder) {
       setError("当前浏览器不支持录音功能。请用 Safari 或 Chrome 打开此页面访问。")
       return
     }
-
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-
       const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
         ? "audio/webm;codecs=opus"
         : MediaRecorder.isTypeSupported("audio/webm")
         ? "audio/webm"
         : ""
-
       const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
-
       chunksRef.current = []
       mediaRecorderRef.current = mediaRecorder
-
       mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) {
-          chunksRef.current.push(e.data)
-        }
+        if (e.data.size > 0) chunksRef.current.push(e.data)
       }
-
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop())
         const blob = new Blob(chunksRef.current, { type: mimeType || "audio/webm" })
         await uploadAndScore(blob)
       }
-
       mediaRecorder.start()
       setRecording(true)
       setResult(null)
@@ -103,23 +109,24 @@ export default function PronunciationPractice({
     }
   }, [])
 
+  // =========================
+  // 上传并评分
+  // =========================
+
   const uploadAndScore = async (audioBlob: Blob) => {
     setError(null)
     try {
       const formData = new FormData()
       formData.append("sentence_id", String(sentenceId))
       formData.append("audio", audioBlob, "recording.webm")
-
       const response = await fetch("/api/pronunciation/score", {
         method: "POST",
         body: formData,
       })
-
       if (!response.ok) {
         const err = await response.json()
         throw new Error(err.detail || "评分失败")
       }
-
       const data = await response.json()
       setResult({
         score: data.score,
@@ -128,6 +135,10 @@ export default function PronunciationPractice({
         accuracy: data.accuracy,
         feedback: data.feedback,
         errors: data.errors,
+        learner_audio_url: data.learner_audio_url,
+        lesson_audio_url: data.lesson_audio_url,
+        sentence_start_time: data.sentence_start_time,
+        sentence_end_time: data.sentence_end_time,
       })
     } catch (err: any) {
       console.error("评分失败:", err)
@@ -136,6 +147,61 @@ export default function PronunciationPractice({
       setUploading(false)
     }
   }
+
+  // =========================
+  // 播放对比
+  // =========================
+
+  const playLearnerAudio = () => {
+    if (!result?.learner_audio_url) return
+    if (playingType === "learner") {
+      learnerAudioRef.current?.pause()
+      setPlayingType(null)
+      return
+    }
+    // 停止其他播放
+    originalAudioRef.current?.pause()
+    const audio = learnerAudioRef.current
+    if (audio) {
+      audio.currentTime = 0
+      audio.play()
+      setPlayingType("learner")
+    }
+  }
+
+  const playOriginalSentence = () => {
+    if (!result?.lesson_audio_url) return
+    if (playingType === "original") {
+      originalAudioRef.current?.pause()
+      setPlayingType(null)
+      return
+    }
+    // 停止其他播放
+    learnerAudioRef.current?.pause()
+    const audio = originalAudioRef.current
+    if (audio) {
+      audio.currentTime = result.sentence_start_time || 0
+      audio.play()
+      setPlayingType("original")
+    }
+  }
+
+  const handleLearnerEnded = () => {
+    setPlayingType(null)
+    // 自动播放原音对比
+    if (result?.lesson_audio_url) {
+      const audio = originalAudioRef.current
+      if (audio) {
+        audio.currentTime = result.sentence_start_time || 0
+        audio.play()
+        setPlayingType("original")
+      }
+    }
+  }
+
+  // =========================
+  // 历史记录
+  // =========================
 
   const loadHistory = async () => {
     if (showHistory) {
@@ -152,6 +218,10 @@ export default function PronunciationPractice({
       console.error(err)
     }
   }
+
+  // =========================
+  // 评分等级
+  // =========================
 
   const getScoreColor = (score: number) => {
     if (score >= 85) return "text-green-600"
@@ -181,6 +251,10 @@ export default function PronunciationPractice({
     if (score >= 55) return "bg-yellow-500"
     return "bg-red-500"
   }
+
+  // =========================
+  // 渲染
+  // =========================
 
   return (
     <div className="mt-5 border-t pt-4">
@@ -248,6 +322,7 @@ export default function PronunciationPractice({
 
       {result && (
         <div className={`mt-4 rounded-xl border p-5 ${getScoreBg(result.score)}`}>
+          {/* 总分 */}
           <div className="flex items-center justify-between">
             <div>
               <span className="text-lg font-bold">评分结果</span>
@@ -283,6 +358,62 @@ export default function PronunciationPractice({
             </div>
           </div>
 
+          {/* 对比播放按钮 */}
+          {(result.learner_audio_url || result.lesson_audio_url) && (
+            <div className="mt-4 rounded-xl bg-white/60 p-4">
+              <h5 className="font-bold text-sm mb-3">🔊 对比播放</h5>
+
+              <div className="flex flex-col gap-2">
+                {result.learner_audio_url && (
+                  <button
+                    onClick={playLearnerAudio}
+                    className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+                      playingType === "learner"
+                        ? "bg-red-100 text-red-700 border border-red-300"
+                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                    }`}
+                  >
+                    <span>{playingType === "learner" ? "⏹️" : "▶️"}</span>
+                    {playingType === "learner" ? "停止" : "播放你的录音"}
+                  </button>
+                )}
+
+                {result.lesson_audio_url && (
+                  <button
+                    onClick={playOriginalSentence}
+                    className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+                      playingType === "original"
+                        ? "bg-blue-100 text-blue-700 border border-blue-300"
+                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                    }`}
+                  >
+                    <span>{playingType === "original" ? "⏹️" : "▶️"}</span>
+                    {playingType === "original" ? "停止" : "播放原音"}
+                  </button>
+                )}
+              </div>
+
+              <p className="mt-2 text-xs text-gray-400">
+                💡 先听你的录音，再听原音，对比两者的差异
+              </p>
+
+              {/* 隐藏的音频元素 */}
+              <audio
+                ref={learnerAudioRef}
+                src={result.learner_audio_url}
+                onEnded={handleLearnerEnded}
+                onPause={() => setPlayingType((prev) => prev === "learner" ? null : prev)}
+              />
+              <audio
+                ref={originalAudioRef}
+                src={result.lesson_audio_url}
+                onEnded={() => setPlayingType(null)}
+                onPause={() => setPlayingType((prev) => prev === "original" ? null : prev)}
+              />
+            </div>
+          )}
+
+          {/* 识别结果对比 */}
           <div className="mt-4 space-y-2 text-sm">
             <div className="flex gap-2">
               <span className="text-gray-500 w-12 shrink-0">原文：</span>
@@ -294,6 +425,7 @@ export default function PronunciationPractice({
             </div>
           </div>
 
+          {/* 反馈 */}
           <div className="mt-4 whitespace-pre-line rounded-lg bg-white/60 p-3 text-sm text-gray-700">
             {result.feedback}
           </div>
