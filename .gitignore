@@ -40,3 +40,6 @@ build/
 
 # Temporary files
 *.tmp
+# Uploads (test recordings, course audio)
+uploads/pronunciation/
+uploads/sentence_audio/
